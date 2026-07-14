@@ -6,10 +6,13 @@
 !HAAMF01_20260612170717.json
 !HKAMF01_20260612171542.json
 
-# === Báo cáo sinh ra — KHÔNG commit (tái tạo được bằng tool) ===
+# === Báo cáo demo (đưa vào repo làm ví dụ kết quả) ===
 *.xlsx
 *.html
-bao_cao_*
+!bao_cao_gghk.xlsx
+!bao_cao_gghk.html
+!bao_cao_amf.xlsx
+!bao_cao_amf.html
 
 # === Python ===
 __pycache__/
