@@ -1,8 +1,12 @@
-# === Dữ liệu config nhạy cảm & báo cáo — KHÔNG đưa lên GitHub ===
-# File config node mạng lõi thật (chứa IP pool, DNS, IMSI, realm HSS...)
+# === File config mẫu (dữ liệu không thật, được đưa vào repo làm ví dụ) ===
 *.txt
 *.json
-# Báo cáo sinh ra từ config thật
+!gghk11.txt
+!gghk17.txt
+!HAAMF01_20260612170717.json
+!HKAMF01_20260612171542.json
+
+# === Báo cáo sinh ra — KHÔNG commit (tái tạo được bằng tool) ===
 *.xlsx
 *.html
 bao_cao_*
