@@ -1,0 +1,20 @@
+# === Dữ liệu config nhạy cảm & báo cáo — KHÔNG đưa lên GitHub ===
+# File config node mạng lõi thật (chứa IP pool, DNS, IMSI, realm HSS...)
+*.txt
+*.json
+# Báo cáo sinh ra từ config thật
+*.xlsx
+*.html
+bao_cao_*
+
+# === Python ===
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# === OS/IDE ===
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
