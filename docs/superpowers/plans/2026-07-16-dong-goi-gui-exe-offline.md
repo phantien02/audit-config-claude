@@ -386,12 +386,36 @@ if __name__ == "__main__":
 
 - [ ] **Step 2: Viết `app.py` (điểm vào PyInstaller)**
 
-`app.py` ở gốc repo import package bằng đường dẫn tuyệt đối (tránh lỗi relative-import khi PyInstaller chạy script trực tiếp):
+`app.py` ở gốc repo import package bằng đường dẫn tuyệt đối (tránh lỗi relative-import khi PyInstaller chạy script trực tiếp). Không tham số → mở GUI; có tham số → chạy chế độ CLI (dùng lại `config_diff.main`) để bản `.exe` cũng chạy headless được (tiện tự động hóa / kiểm thử end-to-end). Chế độ CLI cũng cần redirect stdout/stderr vì bản `--windowed` có `sys.stdout=None`:
 
 ```python
-"""Điểm vào cho bản đóng gói .exe (PyInstaller). Chạy: python app.py"""
+"""Điểm vào cho bản đóng gói .exe (PyInstaller).
 
-from config_diff.gui import main
+- Không có tham số dòng lệnh -> mở GUI.
+- Có tham số -> chạy chế độ CLI (dùng lại config_diff.main) để bản .exe cũng
+  chạy được không cần giao diện (tiện tự động hóa / kiểm thử).
+"""
+
+import sys
+
+
+def main():
+    if len(sys.argv) > 1:
+        import contextlib
+        import io
+
+        from config_diff.main import main as cli_main
+
+        # Bản --windowed có sys.stdout/stderr = None -> hứng vào buffer để các
+        # lệnh print() trong pipeline không gây lỗi khi chạy chế độ CLI.
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+            cli_main()
+    else:
+        from config_diff.gui import main as gui_main
+
+        gui_main()
+
 
 if __name__ == "__main__":
     main()
@@ -476,6 +500,8 @@ $PY = Find-Python
 Write-Host "Dung Python: $($PY.Exe) $($PY.Pre -join ' ')"
 
 # 2) Cai phu thuoc build: offline neu co packaging\vendor, khong thi online.
+# Luu y: $ErrorActionPreference="Stop" KHONG bat loi tu native exe (pip/PyInstaller)
+# theo ma thoat != 0, nen phai kiem tra $LASTEXITCODE thu cong sau moi lenh.
 $vendor = Join-Path $PSScriptRoot "vendor"
 if (Test-Path $vendor) {
     Write-Host "Cai OFFLINE tu $vendor"
@@ -484,11 +510,13 @@ if (Test-Path $vendor) {
     Write-Host "Cai ONLINE pyinstaller + openpyxl"
     & $PY.Exe @($PY.Pre) -m pip install pyinstaller openpyxl
 }
+if ($LASTEXITCODE -ne 0) { throw "pip install that bai (ma thoat $LASTEXITCODE). Kiem tra mang hoac packaging\vendor." }
 
 # 3) Build .exe (mot file, khong console den).
 & $PY.Exe @($PY.Pre) -m PyInstaller --onefile --windowed --name AuditConfig `
     --hidden-import openpyxl --collect-submodules openpyxl `
     app.py
+if ($LASTEXITCODE -ne 0) { throw "PyInstaller that bai (ma thoat $LASTEXITCODE)." }
 
 $exe = Join-Path $root "dist\AuditConfig.exe"
 if (Test-Path $exe) {
