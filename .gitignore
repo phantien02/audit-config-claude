@@ -25,3 +25,9 @@ venv/
 Thumbs.db
 .idea/
 .vscode/
+
+# === Đóng gói PyInstaller (không commit binary/wheel) ===
+build/
+dist/
+*.spec
+packaging/vendor/
