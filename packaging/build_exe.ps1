@@ -23,6 +23,8 @@ $PY = Find-Python
 Write-Host "Dung Python: $($PY.Exe) $($PY.Pre -join ' ')"
 
 # 2) Cai phu thuoc build: offline neu co packaging\vendor, khong thi online.
+# Luu y: $ErrorActionPreference="Stop" KHONG bat loi tu native exe (pip/PyInstaller)
+# theo ma thoat != 0, nen phai kiem tra $LASTEXITCODE thu cong sau moi lenh.
 $vendor = Join-Path $PSScriptRoot "vendor"
 if (Test-Path $vendor) {
     Write-Host "Cai OFFLINE tu $vendor"
@@ -31,11 +33,13 @@ if (Test-Path $vendor) {
     Write-Host "Cai ONLINE pyinstaller + openpyxl"
     & $PY.Exe @($PY.Pre) -m pip install pyinstaller openpyxl
 }
+if ($LASTEXITCODE -ne 0) { throw "pip install that bai (ma thoat $LASTEXITCODE). Kiem tra mang hoac packaging\vendor." }
 
 # 3) Build .exe (mot file, khong console den).
 & $PY.Exe @($PY.Pre) -m PyInstaller --onefile --windowed --name AuditConfig `
     --hidden-import openpyxl --collect-submodules openpyxl `
     app.py
+if ($LASTEXITCODE -ne 0) { throw "PyInstaller that bai (ma thoat $LASTEXITCODE)." }
 
 $exe = Join-Path $root "dist\AuditConfig.exe"
 if (Test-Path $exe) {
