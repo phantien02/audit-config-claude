@@ -7,7 +7,8 @@ import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox
 
-from . import gui_logic, main
+from . import gui_logic
+from . import main as core
 
 _last_dir = {"value": ""}  # nhớ thư mục mở gần nhất
 
@@ -104,7 +105,7 @@ def main():
             only_arg = None if only == "both" else only
             buf = io.StringIO()  # bản .exe --windowed có stdout=None -> hứng vào đây
             with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
-                changes = main.run(a, b, prefix, do_filter=do_filter, only=only_arg)
+                changes = core.run(a, b, prefix, do_filter=do_filter, only=only_arg)
             counts = gui_logic.summarize_counts(changes)
             root.after(0, on_done, counts, prefix, only)
         except Exception as exc:  # noqa: BLE001 — gom mọi lỗi để báo thân thiện
